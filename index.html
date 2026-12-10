@@ -192,6 +192,41 @@ body:has(.player:not([hidden])),body:has(.player[data-mode="embed"]:not([hidden]
 .nav-shell .brand{gap:.48rem}
 .nav-shell .brand-cube{width:1.65rem;height:1.65rem;flex:none;object-fit:contain}
 </style>
+<style id="directory-polish">
+.directory .catalog-head{gap:1rem;align-items:end}
+.directory .country select{min-height:2.8rem;padding-inline:.82rem}
+.directory .result-row{margin-block:.55rem .25rem}
+.directory .station-grid{gap:.63rem}
+.station .station-action{grid-template-columns:auto minmax(0,1fr) auto;min-height:4.5rem;gap:.65rem;padding:.7rem .76rem;border-color:color-mix(in srgb,var(--line) 61%,var(--input));border-radius:.66rem}
+.station .station-tag{display:grid;place-items:center;width:2.34rem;height:2.34rem;border:1px solid color-mix(in srgb,var(--line) 58%,transparent);border-radius:.5rem;color:var(--muted);background:color-mix(in srgb,var(--line) 13%,var(--input));font-size:.7rem;font-weight:730;letter-spacing:.07em}
+.station .place{line-height:1.28}
+.station .station-action-label{display:flex;align-items:center;gap:.35rem;padding:.35rem .44rem;border-radius:.45rem;background:color-mix(in srgb,var(--accent) 11%,transparent);color:var(--accent)}
+.station-action[data-index] .station-action-label::before{content:"";width:0;height:0;border-block:.23rem solid transparent;border-inline-start:.34rem solid currentColor}
+.station .station-action[aria-current=true] .station-tag{color:var(--accent);border-color:var(--accent)}
+.search,.dock-search{gap:.62rem}
+.search svg,.dock-search svg{flex-shrink:0}.search input,.dock-search input{min-width:0;flex:1}
+.search input::-webkit-search-cancel-button,.dock-search input::-webkit-search-cancel-button{-webkit-appearance:none}
+.search-clear{width:2rem;height:2rem;flex:none;border:1px solid var(--line);border-radius:.46rem;background:var(--bg);color:var(--ink);cursor:pointer}
+.search-clear[hidden]{display:none}
+.ad-slot{display:flex;align-items:center;justify-content:space-between;gap:.35rem .8rem;min-width:0;border:1px dashed color-mix(in srgb,var(--line) 68%,transparent);border-radius:.52rem;padding:.42rem .64rem;color:var(--muted);font-size:.68rem}
+.ad-label{letter-spacing:.09em;text-transform:uppercase;font-weight:670}
+.ad-caption{opacity:.85}
+.site-ad{margin-top:.88rem;min-height:2.35rem}
+.player-ad{grid-column:1/-1;grid-row:4;min-height:1.65rem}
+.player[data-compact=true] .player-ad{display:none}
+#player-provider-note strong{color:var(--ink);margin-inline-end:.25em}
+.volume-group{display:flex;align-items:center;gap:.35rem .45rem;flex-wrap:wrap}
+#player-controls .volume-group button{padding:0;width:2rem;min-height:2rem;font-size:1.1rem}
+.volume-group button:disabled{opacity:.5;cursor:default}
+@media(max-width:680px){
+ .directory .country,.directory .country select{width:100%}
+ .station .station-action{min-height:4.05rem;gap:.48rem;padding:.53rem}
+ .station .station-tag{width:1.83rem;height:1.83rem;font-size:.62rem}
+ .station .station-action-label{font-size:.67rem;padding:.34rem}
+ #player-provider-note{line-height:1.24}
+}
+.directory{overflow-anchor:none}
+</style>
 </head>
 <body>
   <header class="top frame"><div class="nav-shell">
@@ -203,7 +238,7 @@ body:has(.player:not([hidden])),body:has(.player[data-mode="embed"]:not([hidden]
  <form class="dock-search" id="browse-form" role="search" aria-label="Station directory">
  <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.55"><circle cx="10.5" cy="10.5" r="6.25"/><path d="m15.3 15.3 4.9 4.9"/></svg>
  <label class="sr" for="browse-filter">Search by station, city or country</label>
- <input type="search" id="browse-filter" name="station" placeholder="Search Balkan stations" aria-controls="station-grid" autocomplete="off">
+ <input type="search" id="browse-filter" name="station" placeholder="Station, city or country" aria-controls="station-grid" autocomplete="off"><button type="button" class="search-clear" data-clear-for="browse-filter" aria-label="Clear station search" hidden>×</button>
  </form>
 </div></header>
 
@@ -217,18 +252,21 @@ body:has(.player:not([hidden])),body:has(.player[data-mode="embed"]:not([hidden]
     <p class="blurb">Find live radio, wherever you are.</p>
     <form class="search" role="search">
       <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.55"><circle cx="10.5" cy="10.5" r="6.25"/><path d="m15.3 15.3 4.9 4.9"/></svg>
-      <label class="sr" for="filter">Search by station, city or country</label><input type="search" id="filter" name="query" placeholder="Search Balkan stations, cities or countries" aria-controls="station-grid" autocomplete="off">
+      <label class="sr" for="filter">Search by station, city or country</label><input type="search" id="filter" name="query" placeholder="Station, city or country" aria-controls="station-grid" autocomplete="off"><button type="button" class="search-clear" data-clear-for="filter" aria-label="Clear station search" hidden>×</button>
     </form>
   </main>
 </div>
 <section class="explore frame" id="stations" aria-labelledby="explore-title">
  <div class="inside directory">
   <div class="catalog-head"><div><p class="directory-kicker">STATION DIRECTORY</p><h2 id="explore-title">Find your frequency.</h2><p class="catalog-copy">Browse the Balkans by country, city or station.</p></div>
-   <label class="country" id="country-filter" for="countries">Country or territory
+   <label class="country" id="country-filter" for="countries">Filter by country or territory
     <select id="countries"><option value="">All Balkans</option></select>
    </label>
   </div>
-  <div class="result-row"><p class="result-status" id="station-count" role="status"></p><button id="clear-country" type="button" hidden>Clear country</button></div>
+  <aside class="ad-slot site-ad" id="site-ad-slot" aria-label="Reserved site advertisement space">
+  <span class="ad-label">Advertisement</span><span class="ad-caption">Space reserved</span>
+ </aside>
+ <div class="result-row"><p class="result-status" id="station-count" role="status"></p><button id="clear-country" type="button" hidden>Clear country</button></div>
   <ul class="station-grid" id="station-grid"></ul>
   <button type="button" id="more-stations" hidden>Show more</button>
   <div id="empty" class="no-results" hidden><p>No matching stations.</p><button type="button" id="reset-filters">Clear filters</button></div>
@@ -257,8 +295,13 @@ body:has(.player:not([hidden])),body:has(.player[data-mode="embed"]:not([hidden]
   <div id="player-controls" hidden>
     <button type="button" id="player-toggle">Pause</button>
     <button type="button" id="player-mute" aria-pressed="false">Mute</button>
-    <label for="player-volume">Volume</label><input type="range" id="player-volume" min="0" max="100" value="75" />
-    <output id="player-level" for="player-volume">75%</output>
+    <div class="volume-group" role="group" aria-label="Volume controls">
+     <label for="player-volume">Volume</label>
+     <button type="button" id="volume-down" aria-label="Volume down" title="Volume down">−</button>
+     <input type="range" id="player-volume" min="0" max="100" value="75">
+     <button type="button" id="volume-up" aria-label="Volume up" title="Volume up">+</button>
+     <output id="player-level" for="player-volume">75%</output>
+    </div>
   </div>
   <div id="player-source"></div>
  </div>
@@ -267,7 +310,10 @@ body:has(.player:not([hidden])),body:has(.player[data-mode="embed"]:not([hidden]
   <button type="button" class="player-icon-button" id="player-collapse" aria-label="Minimize player" title="Minimize player" aria-expanded="true" aria-controls="player-media"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
   <button type="button" class="player-icon-button" id="player-close" aria-label="Close player" title="Close player"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
  </div>
- <p id="player-provider-note" hidden>Use the controls inside this player.</p>
+ <p id="player-provider-note" hidden><strong>Volume</strong> Use the control inside the station’s player, if shown, or your device volume.</p>
+ <div class="ad-slot player-ad" id="player-ad-slot" role="region" aria-label="Reserved player advertisement space">
+  <span class="ad-label">Advertisement</span><span class="ad-caption">Space reserved</span>
+ </div>
 </aside>
 <button type="button" class="back-top" id="back-to-top" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7m-7-7v14"/></svg><span>Back to top</span></button>
 <script>(() => {
@@ -420,6 +466,7 @@ body:has(.player:not([hidden])),body:has(.player[data-mode="embed"]:not([hidden]
  }));
  const catalog=q('catalog-all'), more=q('more-stations');
  const controls=q('player-controls'),toggle=q('player-toggle'),mute=q('player-mute'),volume=q('player-volume'),level=q('player-level');
+ const volDown=q('volume-down'),volUp=q('volume-up');
  const audio=document.createElement('audio');
  audio.preload='none';audio.hidden=true;
  function saved(k,fallback){try{return localStorage.getItem(k)??fallback}catch{return fallback}}
@@ -434,9 +481,14 @@ body:has(.player:not([hidden])),body:has(.player[data-mode="embed"]:not([hidden]
    mute.textContent=audio.muted?'Unmute':'Mute';mute.setAttribute('aria-pressed',String(audio.muted));
    volume.value=preferred;volume.disabled=!volumeApplied;
    level.textContent=volumeApplied?preferred+'%':'Use device volume';
+   if(volDown)volDown.disabled=!volumeApplied||preferred===0;
+   if(volUp)volUp.disabled=!volumeApplied||preferred===100;
  }
  setLevel(preferred);
  volume.addEventListener('input',()=>{setLevel(Number(volume.value));save('world-radio-volume',preferred)});
+ function stepVolume(n){setLevel(Math.max(0,Math.min(100,preferred+n)));save('world-radio-volume',preferred)}
+ volDown?.addEventListener('click',()=>stepVolume(-10));
+ volUp?.addEventListener('click',()=>stepVolume(10));
  mute.addEventListener('click',()=>{audio.muted=!audio.muted;save('world-radio-muted',audio.muted);refreshControls()});
  toggle.addEventListener('click',()=>{
    if(!active||player.dataset.mode!=='audio')return;
@@ -463,7 +515,8 @@ body:has(.player:not([hidden])),body:has(.player[data-mode="embed"]:not([hidden]
    if(!s.candidate)act.setAttribute('aria-label',(playable?(safe(s.stream)?'Play ':'Open embedded player for '):'Official site for ')+s.name);
    const meta=part('span','','station-meta');
    meta.append(part('strong',s.name),part('span',[s.city,s.country].filter(Boolean).join(' · '),'place'));
-   act.append(meta,part('span',playable?(safe(s.stream)?'▶ Play':'Listen here'):s.candidate?(s.catalogSignal==='http_only'?'No secure stream confirmed':'Playback unverified'):'Official site ↗','station-action-label'));
+   const tag=part('span',s.code,'station-tag');tag.setAttribute('aria-hidden','true');
+   act.append(tag,meta,part('span',playable?(safe(s.stream)?'▶ Play':'Listen here'):s.candidate?(s.catalogSignal==='http_only'?'No secure stream confirmed':'Playback unverified'):'Official site ↗','station-action-label'));
    li.append(act);fragment.append(li);
   }
   grid.replaceChildren(fragment);
@@ -624,6 +677,31 @@ body:has(.player:not([hidden])),body:has(.player[data-mode="embed"]:not([hidden]
    window.scrollTo({top:0,behavior:quiet.matches?'instant':'smooth'});
  });
  fit();
+})();
+</script>
+<script id="directory-search-clear">
+(() => {
+ const fields=['filter','browse-filter'].map(id=>document.getElementById(id));
+ const buttons=fields.map(input=>document.querySelector('[data-clear-for="'+input.id+'"]'));
+ function sync() { fields.forEach((input,i)=>buttons[i].hidden=!input.value); }
+ fields.forEach(input=>input.addEventListener('input',()=>queueMicrotask(sync)));
+ buttons.forEach((button,i)=>{
+   button.addEventListener('pointerdown',event=>event.preventDefault());
+   button.addEventListener('click',()=>{
+     const input=fields[i], at=scrollY; input.value='';
+     input.dispatchEvent(new Event('input',{bubbles:true}));sync();
+     if(i===1) {
+       if(scrollY<at)scrollTo({top:at,behavior:'instant'});
+       const header=document.querySelector('header.top');
+       if(fields[0].form.getBoundingClientRect().bottom>header.getBoundingClientRect().bottom)
+         document.getElementById('stations').scrollIntoView({block:'start',behavior:'instant'});
+     }
+     input.focus({preventScroll:true});
+   });
+ });
+ document.getElementById('reset-filters').addEventListener('click',()=>queueMicrotask(sync));
+ addEventListener('pageshow',sync);
+ sync();
 })();
 </script>
 </body></html>
