@@ -273,7 +273,7 @@ body:has(.player:not([hidden])),body:has(.player[data-mode="embed"]:not([hidden]
 <script>(() => {
  const model={
   stone:{base:[244,240,233],edge:[57,46,44],mid:[142,74,54],spec:[255,194,155]},
-  night:{base:[23,21,23],edge:[86,9,25],mid:[255,25,52],spec:[255,101,112]},
+  night:{base:[23,21,23],edge:[77,8,24],mid:[229,24,50],spec:[239,87,99]},
   steel:{base:[234,240,243],edge:[27,48,68],mid:[73,116,149],spec:[171,221,250]}
  };
  const hero=document.querySelector('.hero'),canvas=hero.querySelector('canvas'),ctx=canvas.getContext('2d');
@@ -288,7 +288,7 @@ body:has(.player:not([hidden])),body:has(.player[data-mode="embed"]:not([hidden]
  function layout(){
   if(!ctx)return;
   const r=hero.getBoundingClientRect();
-  const resolution=Math.min(.82,950/r.width);
+  const resolution=key==='night'?Math.min(.96,1010/r.width):Math.min(.82,950/r.width);
   w=canvas.width=Math.max(1,Math.round(r.width*resolution));h=canvas.height=Math.max(1,Math.round(r.height*resolution));
   ox=w*.5;oy=h*.46;
   const unit=Math.min(w*.78,h*1.08), count=w*h;
@@ -302,7 +302,8 @@ body:has(.player:not([hidden])),body:has(.player[data-mode="embed"]:not([hidden]
    const band=(v+.405)/.09,k=Math.floor(band),f=band-k;
    U[i]=u;V[i]=f;lanes[i]=k;
    const texel=hash(x,y)-.5, brush=hash(x>>3,y)-.5, brushed=cos(v*918+hash((u*57)|0,k)*4);
-   st[i]=texel*.63+brush*.21+brushed*.08;
+   const grain=key==='night'?mix(brush,hash((x>>3)+1,y)-.5,smooth((x&7)/8)):brush;
+   st[i]=key==='night'?texel*.41+grain*.18+brushed*.055:texel*.63+brush*.21+brushed*.08;
    back[i]=(1-smooth((Math.abs(u)-.26)/.53))*(1-smooth((Math.abs(v)-.15)/.30));
    const dx=(x-ox)/(w*(w/h<.78?.48:.34)),dy=(y-h*.48)/(h*.27);
    guard[i]=1-.61*exp(-Math.pow(dx*dx+dy*dy,1.28));
@@ -333,16 +334,17 @@ body:has(.player:not([hidden])),body:has(.player[data-mode="embed"]:not([hidden]
     const spill=exp(-(((u-center+.23)/.24)**2));
     const rim=exp(-f*8.8);
     const lift=clamp(broad*.92+.17*spill+rim*.31);
-    const gate=1-smooth((f-(.33+broad*.61+spill*.08+n*.058))/.22);
-    const masks=smooth(f*122)*(1-smooth((f-.944)*18));
-    amount=clamp(visible*guard[i]*(.09+lift*.91)*gate*masks*strength*(key==='night'?1.60:1));
+    const soften=key==='night';
+    const gate=1-smooth((f-(.33+broad*.61+spill*.08+n*(soften ? .041:.058)))/(soften ? .255:.22));
+    const masks=smooth(f*(soften?52:122))*(1-smooth((f-(soften ? .93:.944))*(soften?14:18)));
+    amount=clamp(visible*guard[i]*(.09+lift*.91)*gate*masks*strength*(soften?1.53:1));
     const gl=(u-center-gloss*.24+f*.075)/(.105+f*.045);
     gleam=clamp(.53*exp(-gl*gl)*(.68+rim*.56)+rim*.22);
     hue=clamp(.27+.70*broad+(f-.45)*.15);
    }
    for(let ch=0;ch<3;ch++){
     const tint=mix(mix(edge[ch],mid[ch],hue),spec[ch],gleam);
-    out[p+ch]=mix(base[ch],tint,amount)+n*(2.8+17*amount);
+    out[p+ch]=mix(base[ch],tint,amount)+n*(key==='night'?2.1+14*amount:2.8+17*amount);
    }
    out[p+3]=255;
   }
