@@ -194,7 +194,6 @@ body:has(.player:not([hidden])),body:has(.player[data-mode="embed"]:not([hidden]
 </style>
 <style id="directory-polish">
 .directory .catalog-head{gap:1rem;align-items:end}
-.directory .country select{min-height:2.8rem;padding-inline:.82rem}
 .directory .result-row{margin-block:.55rem .25rem}
 .directory .station-grid{gap:.63rem}
 .station .station-action{grid-template-columns:auto minmax(0,1fr) auto;min-height:4.5rem;gap:.65rem;padding:.7rem .76rem;border-color:color-mix(in srgb,var(--line) 61%,var(--input));border-radius:.66rem}
@@ -219,7 +218,6 @@ body:has(.player:not([hidden])),body:has(.player[data-mode="embed"]:not([hidden]
 #player-controls .volume-group button{padding:0;width:2rem;min-height:2rem;font-size:1.1rem}
 .volume-group button:disabled{opacity:.5;cursor:default}
 @media(max-width:680px){
- .directory .country,.directory .country select{width:100%}
  .station .station-action{min-height:4.05rem;gap:.48rem;padding:.53rem}
  .station .station-tag{width:1.83rem;height:1.83rem;font-size:.62rem}
  .station .station-action-label{font-size:.67rem;padding:.34rem}
@@ -297,32 +295,18 @@ body:has(.player:not([hidden])),body:has(.player[data-mode="embed"]:not([hidden]
   .station-grid .station strong { font-size: .93rem; }
   .station-grid .station .place { font-size: .72rem; }
   .station-grid .station .station-tag { width: 1.96rem; height: 1.96rem; }
-  .station-grid .station .station-action-label { min-width: 0; max-width: 6.4rem; font-size: .67rem; padding-inline: .45rem; }
+  .station-grid .station .station-action-label { min-width: 0; max-width: 6.75rem; font-size: .67rem; padding-inline: .45rem; }
   .station-grid .station-action[data-index] .station-action-label { min-width: 0; }
 }
 .directory .station-grid:empty { display: none; }
-
-.directory .country-filter { position: relative; min-width: 0; }
-.country-controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .5rem; }
-.directory .country-controls input,
-.directory .country-controls select { width: 100%; min-width: 0; min-height: 2.8rem; }
-.directory .country-controls input {
-  padding-inline: .7rem; border: 1px solid var(--line); border-radius: .48rem;
-  color: var(--ink); background: var(--input); font: inherit; font-size: .87rem;
-}
-.country-matches { position: absolute; inset: 100% 0 auto; z-index: 5; margin-top: .3rem; max-height: 13rem; overflow: auto; background: #242427; border: 1px solid #49494e; border-radius: .5rem; box-shadow: 0 .5rem 1.5rem #0008; padding: .24rem; }
-.country-matches[hidden] { display: none; }
-.country-matches button, .country-matches p { display: block; width: 100%; text-align: start; padding: .5rem .6rem; min-height: 2.5rem; margin: 0; }
-.country-matches button { border: 0; border-radius: .3rem; background: transparent; color: #f1f1f3; font: inherit; cursor: pointer; }
-.country-matches button:is(:hover,:focus-visible) { background: #393038; }
 </style>
 </head>
 <body>
   <header class="top frame"><div class="nav-shell">
     <a class="brand" href="#hero"><img class="brand-cube" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2264%22%20height%3D%2264%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20x%3D%22.5%22%20y%3D%22.5%22%20width%3D%2231%22%20height%3D%2231%22%20rx%3D%227%22%20fill%3D%22%23232327%22%20stroke%3D%22%2346464d%22%2F%3E%3Cpath%20d%3D%22M9%2018v5m7-14v14m7-10v10%22%20fill%3D%22none%22%20stroke%3D%22%23ff505d%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" width="26" height="26" alt="">World Radio</a>
-    <nav class="nav-links" aria-label="Main navigation"><a href="#stations">Stations</a><a href="#country-filter">Countries</a><a href="#about">About</a></nav>
+    <nav class="nav-links" aria-label="Main navigation"><a href="#stations">Stations</a><a href="#about">About</a></nav>
     <a class="nav-action" href="#filter">Find a station <kbd>/</kbd></a>
-    <details class="mobile-nav"><summary>Menu ▾</summary><div><a href="#stations">Stations</a><a href="#country-filter">Countries</a><a href="#about">About</a><a href="#filter">Find a station</a></div></details>
+    <details class="mobile-nav"><summary>Menu ▾</summary><div><a href="#stations">Stations</a><a href="#about">About</a><a href="#filter">Find a station</a></div></details>
   </div><div class="browse-dock" id="browse-dock" hidden>
  <form class="dock-search" id="browse-form" role="search" aria-label="Station directory">
  <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.55"><circle cx="10.5" cy="10.5" r="6.25"/><path d="m15.3 15.3 4.9 4.9"/></svg>
@@ -348,19 +332,11 @@ body:has(.player:not([hidden])),body:has(.player[data-mode="embed"]:not([hidden]
 <section class="explore frame" id="stations" aria-labelledby="explore-title">
  <div class="inside directory">
   <div class="catalog-head"><div><p class="directory-kicker">STATION DIRECTORY</p><h2 id="explore-title">Find your frequency.</h2><p class="catalog-copy">Browse the Balkans by country, city or station.</p></div>
-   <div class="country country-filter" id="country-filter">
-    <label for="country-search">Filter by country or territory</label>
-    <div class="country-controls">
-     <input type="search" id="country-search" placeholder="Search countries" autocomplete="off" aria-controls="country-matches">
-     <select id="countries" aria-label="Choose country or territory"><option value="">All Balkans</option></select>
-    </div>
-    <div id="country-matches" class="country-matches" hidden></div>
-   </div>
   </div>
   <aside class="ad-slot site-ad" id="site-ad-slot" aria-label="Reserved site advertisement space">
   <span class="ad-label">Advertisement</span><span class="ad-caption">Space reserved</span>
  </aside>
- <div class="result-row"><p class="result-status" id="station-count" role="status"></p><button id="clear-country" type="button" hidden>Clear country</button></div>
+ <div class="result-row"><p class="result-status" id="station-count" role="status"></p></div>
   <ul class="station-grid" id="station-grid"></ul>
   <button type="button" id="more-stations" hidden>Show more</button>
   <div id="empty" class="no-results" hidden><p>No matching stations.</p><button type="button" id="reset-filters">Clear filters</button></div>
@@ -531,55 +507,13 @@ body:has(.player:not([hidden])),body:has(.player[data-mode="embed"]:not([hidden]
  const safe=value=>{try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password}catch{return false}};
  const stations=data.map(z=>Array.isArray(z)?{name:z[0],code:z[1],country:z[2]??countryNames.get(z[1]),catalogSignal:z[3],candidate:true}:z).filter(z=>countryCode(z.code)&&typeof z.name==='string'&&(z.candidate===true||safe(z.url)));
  const q=id=>document.getElementById(id);
- const form=document.querySelector('.search'),input=q('filter'),country=q('countries'),grid=q('station-grid'),status=q('station-count'),empty=q('empty'), clear=q('clear-country');
+ const form=document.querySelector('.search'),input=q('filter'),grid=q('station-grid'),status=q('station-count'),empty=q('empty');
  const player=q('player'),media=q('player-source'),phase=q('player-state'),title=q('player-title'),note=q('player-text'),official=q('player-official');
  const collator=new Intl.Collator('en',{sensitivity:'base'});
- const countries=[...new Map(stations.map(z=>[z.code,z.country])).entries()].sort((a,b)=>collator.compare(a[1],b[1]));
- for(const [code,label] of countries)country.add(new Option(label,code));
  const cyr='абвгдђежзијклљмнњопрстћуфхцчџш';
  const lat=['a','b','v','g','d','dj','e','z','z','i','j','k','l','lj','m','n','nj','o','p','r','s','t','c','u','f','h','c','c','dz','s'];
  const aliases={AL:'Shqipëri Albania',BA:'Bosna i Hercegovina BiH',BG:'България Bulgaria',GR:'Ελλάδα Greece',HR:'Hrvatska Croatia',ME:'Crna Gora Montenegro',MK:'Македонија Makedonija Macedonia',RO:'România Romania',RS:'Srbija Србија Serbia',SI:'Slovenija Slovenia',TR:'Türkiye Turkey',XK:'Kosova Kosovë Kosovo Косово'};
  const normalize=z=>String(z??'').toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/đ/g,'dj').replace(/[а-яђјљњћџ]/gu,c=>lat[cyr.indexOf(c)]??c).replace(/[^\p{L}\p{N}]+/gu,' ').trim();
- const countrySearch=q('country-search'), countryMatches=q('country-matches');
- if(countrySearch&&countryMatches){
-   const hideMatches=()=>{countryMatches.hidden=true};
-   const resetCountrySearch=()=>{countrySearch.value='';hideMatches()};
-   function matches(){
-     const query=normalize(countrySearch.value);
-     return query?countries.filter(([code,label])=>query===code.toLowerCase()||
-       normalize([label,aliases[code]].join(' ')).includes(query)):[];
-   }
-   function choose(code){country.value=code;country.dispatchEvent(new Event('change',{bubbles:true}));country.focus({preventScroll:true});}
-   function showMatches(){
-     const found=matches();countryMatches.replaceChildren();
-     if(!normalize(countrySearch.value)){hideMatches();return}
-     for(const [code,label] of found){
-       const b=document.createElement('button');b.type='button';b.textContent=label;b.addEventListener('click',()=>choose(code));countryMatches.append(b);
-     }
-     if(!found.length){const p=document.createElement('p');p.setAttribute('role','status');p.textContent='No matching countries.';countryMatches.append(p)}
-     countryMatches.hidden=false;
-   }
-   countrySearch.addEventListener('input',showMatches);
-   countrySearch.addEventListener('focus',showMatches);
-   countrySearch.addEventListener('keydown',e=>{
-     if(e.key==='Escape'){hideMatches();return}
-     if(e.key==='ArrowDown'&&!countryMatches.hidden){const first=countryMatches.querySelector('button');if(first){e.preventDefault();first.focus()}}
-     if(e.key==='Enter'){e.preventDefault();const found=matches();if(found.length===1)choose(found[0][0]);else if(found.length)countryMatches.querySelector('button')?.focus();}
-   });
-   countryMatches.addEventListener('keydown',e=>{
-     if(e.key==='Escape'){hideMatches();countrySearch.focus({preventScroll:true});hideMatches();return}
-     if(!['ArrowDown','ArrowUp'].includes(e.key))return;
-     e.preventDefault();
-     const options=[...countryMatches.querySelectorAll('button')];
-     const index=options.indexOf(document.activeElement)+(e.key==='ArrowDown'?1:-1);
-     if(index<0)countrySearch.focus();else options[Math.min(index,options.length-1)]?.focus();
-   });
-   q('country-filter').addEventListener('focusout',e=>{if(!q('country-filter').contains(e.relatedTarget))hideMatches()});
-   document.addEventListener('pointerdown',e=>{if(!q('country-filter').contains(e.target))hideMatches()});
-   country.addEventListener('change',resetCountrySearch);
-   q('clear-country').addEventListener('click',resetCountrySearch);
-   q('reset-filters').addEventListener('click',resetCountrySearch);
- }
  // Alternate listener spellings are search-only; keep the broadcaster's displayed name.
  const stationAliases=new Map([
    ['GR:'+normalize('Αθήνα 984'),'Athina 984 Athens 984 Athina 9.84 Athens 9.84 Αθήνα 9,84'],
@@ -638,8 +572,8 @@ body:has(.player:not([hidden])),body:has(.player[data-mode="embed"]:not([hidden]
  }}
  function render(){
   const words=normalize(input.value).split(' ').filter(Boolean);
-  const matching=all.filter(({station,key})=>(!country.value||country.value===station.code)&&words.every(word=>key.includes(word)));
-  const found=matching.filter(({station:s})=>catalog?.checked||words.length>0||country.value||!s.candidate).sort((a,b)=>Number(isPlayable(b.station))-Number(isPlayable(a.station))||Number(Boolean(a.station.candidate))-Number(Boolean(b.station.candidate)));
+  const matching=all.filter(({key})=>words.every(word=>key.includes(word)));
+  const found=matching.filter(({station:s})=>catalog?.checked||words.length>0||!s.candidate).sort((a,b)=>Number(isPlayable(b.station))-Number(isPlayable(a.station))||Number(Boolean(a.station.candidate))-Number(Boolean(b.station.candidate)));
   const fragment=document.createDocumentFragment();
   for(const {station:s} of found.slice(0,limit)){
    const li=part('li','','station'),playable=isPlayable(s);
@@ -650,14 +584,14 @@ body:has(.player:not([hidden])),body:has(.player[data-mode="embed"]:not([hidden]
    const meta=part('span','','station-meta');
    meta.append(part('strong',s.name),part('span',[s.city,s.country].filter(Boolean).join(' · '),'place'));
    const tag=part('span',s.code,'station-tag');tag.setAttribute('aria-hidden','true');
-   act.append(tag,meta,part('span',playable?(safe(s.stream)?'▶ Play':'Listen here'):s.candidate?(s.catalogSignal==='http_only'?'No secure stream confirmed':'Playback unverified'):'Official site ↗','station-action-label'));
+   act.append(tag,meta,part('span',playable?(safe(s.stream)?'▶ Play':'Open player'):s.candidate?(s.catalogSignal==='http_only'?'No secure stream confirmed':'Playback unverified'):'Official site ↗','station-action-label'));
    li.append(act);fragment.append(li);
   }
   grid.replaceChildren(fragment);
   const playableCount=found.filter(({station})=>isPlayable(station)).length;
   status.textContent=found.length+(found.length===1?' station':' stations')+' · '+playableCount+' with an in-page player';
   more.hidden=found.length<=limit;
-  empty.hidden=found.length!==0;clear.hidden=!country.value;highlight();
+  empty.hidden=found.length!==0;highlight();
  }
  function stopAudio(){
   clearTimeout(timeout);busy=false;
@@ -712,10 +646,9 @@ body:has(.player:not([hidden])),body:has(.player[data-mode="embed"]:not([hidden]
  q('player-close').addEventListener('click',()=>{const previous=active;stop();const i=all.findIndex(p=>p.station===previous);(grid.querySelector('[data-index="'+i+'"]')??input).focus({preventScroll:true})});
  function focusSearch(){input.focus();input.scrollIntoView({block:'nearest'})}
  const rerender=()=>{limit=60;render()};
- input.addEventListener('input',rerender);country.addEventListener('change',rerender);catalog?.addEventListener('change',rerender);more.addEventListener('click',()=>{limit+=60;render();if(more.hidden)grid.querySelector('li:nth-last-child(1)')?.scrollIntoView({block:'nearest'})});
+ input.addEventListener('input',rerender);catalog?.addEventListener('change',rerender);more.addEventListener('click',()=>{limit+=60;render();if(more.hidden)grid.querySelector('li:nth-last-child(1)')?.scrollIntoView({block:'nearest'})});
  form.addEventListener('submit',e=>{e.preventDefault();render();q('stations').scrollIntoView({block:'start'})});
- clear.addEventListener('click',()=>{country.value='';rerender();country.focus()});
- q('reset-filters').addEventListener('click',()=>{country.value='';input.value='';if(catalog)catalog.checked=false;rerender();focusSearch()});
+ q('reset-filters').addEventListener('click',()=>{input.value='';if(catalog)catalog.checked=false;rerender();focusSearch()});
  function currentMenu(){return document.querySelector('.mobile-nav[open]')}
  for(const a of document.querySelectorAll('.mobile-nav a'))a.addEventListener('click',()=>{a.closest('details').open=false});
  document.addEventListener('click',e=>{const d=currentMenu();if(d&&!d.contains(e.target))d.open=false});
